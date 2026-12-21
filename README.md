@@ -43,8 +43,9 @@ salon-data-export
 
 The `salon` subcommands that query the archive (`search`, `export`, `stats`)
 need a database: set `DATABASE_URL` to a Postgres URL with the koinonia-db
-schema. Releases: [v0.3.0](https://github.com/4444J99/salon-archive/releases/tag/v0.3.0)
-is the first published release (wheel + sdist attached).
+schema. No release is published yet. Pushing a `v*` tag runs
+`.github/workflows/release.yml`, which attaches the wheel and sdist to a GitHub
+Release.
 
 ## Purpose
 

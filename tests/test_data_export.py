@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 
+import pytest
+
+from src import data_export
 from src.data_export import (
     load_seed_sessions,
     build_sessions_index,
@@ -64,3 +67,14 @@ def test_export_all_writes_files(tmp_path):
     md_path = tmp_path / "sample-session.md"
     assert md_path.exists()
     assert md_path.read_text().startswith("# ")
+
+
+@pytest.mark.parametrize("argv, code", [(["--help"], 0), ([], 2)])
+def test_main_writes_nothing_without_an_export(argv, code, tmp_path, monkeypatch):
+    written = []
+    monkeypatch.setattr(data_export, "SEED_DIR", tmp_path / "missing")
+    monkeypatch.setattr(data_export, "export_all", lambda: written.append(True))
+    with pytest.raises(SystemExit) as exit_info:
+        data_export.main(argv)
+    assert exit_info.value.code == code
+    assert not written
