@@ -20,14 +20,11 @@ dependencies = [
 dev = ["pytest>=7.0", "ruff>=0.4.0"]
 
 [project.scripts]
-salon = "src.__main__:cli"
-salon-data-export = "src.data_export:main"
+salon = "salon_archive.__main__:cli"
+salon-data-export = "salon_archive.data_export:main"
 
 [tool.setuptools]
-# `src` is a real top-level package (src/__init__.py), not a src-layout
-# root: without this, setuptools ships src/*.py as bare top-level modules
-# and the `src.__main__` / `src.data_export` entry points cannot import.
-packages = ["src"]
+packages = ["salon_archive"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

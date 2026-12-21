@@ -21,7 +21,7 @@ Archive infrastructure for intellectual salons: transcription pipeline, topic ta
     adr
     seed-automation-contract.yaml
     staging-reference.md
-📁 src/
+📁 salon_archive/
     __init__.py
     __main__.py
     config.py
@@ -48,7 +48,7 @@ Archive infrastructure for intellectual salons: transcription pipeline, topic ta
 - `README.md` — Project documentation
 - `pyproject.toml` — Python project config
 - `seed.yaml` — ORGANVM orchestration metadata
-- `src/` — Main source code
+- `salon_archive/` — Main source code
 - `tests/` — Test suite
 
 ## Development

@@ -1,10 +1,10 @@
 """CLI entry point for salon-archive.
 
 Usage:
-    python -m src ingest --audio /path/to/audio.wav --session-id S001
-    python -m src search --topic "recursion"
-    python -m src export --session-id 1 --format json
-    python -m src stats
+    python -m salon_archive ingest --audio /path/to/audio.wav --session-id S001
+    python -m salon_archive search --topic "recursion"
+    python -m salon_archive export --session-id 1 --format json
+    python -m salon_archive stats
 """
 
 from __future__ import annotations
@@ -121,7 +121,7 @@ def stats() -> None:
     click.echo(f"Taxonomy nodes: {nodes}")
 
 
-# Legacy entry point for `python -m src`
+# Legacy entry point for `python -m salon_archive`
 def main(argv: list[str] | None = None) -> int:
     """Dispatch to Click CLI, returning an exit code."""
     try:

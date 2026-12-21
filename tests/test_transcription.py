@@ -3,7 +3,7 @@ from datetime import timedelta
 
 import pytest
 
-from src.transcription import (
+from salon_archive.transcription import (
     MockBackend,
     Segment,
     TranscriptionBackend,

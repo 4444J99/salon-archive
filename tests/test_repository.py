@@ -8,7 +8,7 @@ import os
 
 import pytest
 
-from src.repository import SalonRepository
+from salon_archive.repository import SalonRepository
 
 
 # Skip live DB tests unless DATABASE_URL is in the environment

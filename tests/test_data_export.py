@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from src import data_export
-from src.data_export import (
+from salon_archive import data_export
+from salon_archive.data_export import (
     load_seed_sessions,
     build_sessions_index,
     render_sample_session,
@@ -73,8 +73,20 @@ def test_export_all_writes_files(tmp_path):
 def test_main_writes_nothing_without_an_export(argv, code, tmp_path, monkeypatch):
     written = []
     monkeypatch.setattr(data_export, "SEED_DIR", tmp_path / "missing")
-    monkeypatch.setattr(data_export, "export_all", lambda: written.append(True))
+    monkeypatch.setattr(data_export, "export_all", lambda **kwargs: written.append(True))
     with pytest.raises(SystemExit) as exit_info:
         data_export.main(argv)
     assert exit_info.value.code == code
     assert not written
+
+
+def test_main_exports_to_explicit_directories(tmp_path):
+    seed = tmp_path / "seed"
+    output = tmp_path / "output"
+    seed.mkdir()
+    (seed / "sample_sessions.json").write_text(
+        json.dumps({"sessions": [{"title": "Test session", "date": "2026-01-01", "format": "deep_dive"}]})
+    )
+    data_export.main(["--seed-dir", str(seed), "--output-dir", str(output)])
+    assert json.loads((output / "sessions-index.json").read_text())["session_count"] == 1
+    assert (output / "sample-session.md").is_file()

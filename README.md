@@ -41,6 +41,14 @@ salon-data-export
 # Written: data/sample-session.md
 ```
 
+An installed wheel can export from any directory with explicit paths:
+
+```bash
+salon-data-export --seed-dir /path/to/koinonia-db/seed --output-dir ./data
+```
+
+The importable package is `salon_archive` (also usable as `python -m salon_archive`).
+
 The `salon` subcommands that query the archive (`search`, `export`, `stats`)
 need a database: set `DATABASE_URL` to a Postgres URL with the koinonia-db
 schema. No release is published yet. Pushing a `v*` tag runs

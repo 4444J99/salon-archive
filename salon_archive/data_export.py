@@ -15,7 +15,12 @@ from typing import Any
 
 from .export import export_session_markdown
 
-SEED_DIR = Path(__file__).parent.parent.parent / "koinonia-db" / "seed"
+PACKAGE_PARENT = Path(__file__).resolve().parent.parent
+# Editable installs retain the checkout's data paths. A wheel uses the
+# calling directory instead of writing into its installation directory.
+PROJECT_DIR = PACKAGE_PARENT if (PACKAGE_PARENT / "pyproject.toml").is_file() else Path.cwd()
+SEED_DIR = PROJECT_DIR.parent / "koinonia-db" / "seed"
+OUTPUT_DIR = PROJECT_DIR / "data"
 
 
 def load_seed_sessions(seed_dir: Path | None = None) -> list[dict[str, Any]]:
@@ -72,7 +77,7 @@ def export_all(
 ) -> list[Path]:
     """Generate all data artifacts and return output paths."""
     sessions = load_seed_sessions(seed_dir)
-    output_dir = output_dir or Path(__file__).parent.parent / "data"
+    output_dir = output_dir or OUTPUT_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
     outputs: list[Path] = []
 
@@ -98,10 +103,16 @@ def main(argv: list[str] | None = None) -> None:
         prog="salon-data-export",
         description="Regenerate the data artifacts from the koinonia-db seed sessions.",
     )
-    parser.parse_args(argv)
-    if not load_seed_sessions():
-        parser.error(f"no seed sessions found in {SEED_DIR}; nothing written")
-    paths = export_all()
+    parser.add_argument(
+        "--seed-dir", type=Path, default=SEED_DIR, help="Directory containing sample_sessions.json"
+    )
+    parser.add_argument(
+        "--output-dir", type=Path, default=OUTPUT_DIR, help="Directory for generated artifacts"
+    )
+    args = parser.parse_args(argv)
+    if not load_seed_sessions(args.seed_dir):
+        parser.error(f"no seed sessions found in {args.seed_dir}; nothing written")
+    paths = export_all(seed_dir=args.seed_dir, output_dir=args.output_dir)
     for p in paths:
         print(f"Written: {p}")
 

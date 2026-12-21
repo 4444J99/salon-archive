@@ -3,7 +3,7 @@
 import json
 from types import SimpleNamespace
 
-from src.export import (
+from salon_archive.export import (
     export_session_json,
     export_session_markdown,
     format_time,
