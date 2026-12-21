@@ -5,7 +5,7 @@ from unittest import mock
 
 import pytest
 
-from src.config import Settings
+from salon_archive.config import Settings
 
 
 class TestSettings:

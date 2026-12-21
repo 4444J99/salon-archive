@@ -27,6 +27,6 @@ jobs:
       - name: Type check with pyright
         run: |
           pip install pyright
-          pyright src/
+          pyright salon_archive/
       - run: python -m pytest tests/ -v
-      - run: python -m ruff check src/
+      - run: python -m ruff check salon_archive/
