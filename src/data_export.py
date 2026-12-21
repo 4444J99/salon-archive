@@ -8,6 +8,7 @@ Reads seed JSON directly (no database required).
 """
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from typing import Any
@@ -91,8 +92,15 @@ def export_all(
     return outputs
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """CLI entry point for data export."""
+    parser = argparse.ArgumentParser(
+        prog="salon-data-export",
+        description="Regenerate the data artifacts from the koinonia-db seed sessions.",
+    )
+    parser.parse_args(argv)
+    if not load_seed_sessions():
+        parser.error(f"no seed sessions found in {SEED_DIR}; nothing written")
     paths = export_all()
     for p in paths:
         print(f"Written: {p}")
