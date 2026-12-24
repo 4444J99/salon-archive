@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - CI: pin runner images to ubuntu-24.04 (#12)
+- CI: release-drafter config moved to the v8 `when` and `version-resolver` category form; same labels and version bumps
 
 ### Fixed
 - CI: ruff and pyright made green (#13)
