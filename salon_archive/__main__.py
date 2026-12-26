@@ -41,9 +41,12 @@ def ingest(audio: str, session_id: str, language: str) -> None:
 @cli.command()
 @click.option("--topic", default=None, help="Search by topic keyword (text search)")
 @click.option("--exact-tag", default=None, help="Search by exact organ_tags array match")
-@click.option("--limit", type=int, default=20, help="Max results")
+@click.option("--limit", type=click.IntRange(min=1), default=20, help="Max results")
 def search(topic: str | None, exact_tag: str | None, limit: int) -> None:
     """Search the session archive by topic or tag."""
+    if topic and exact_tag:
+        raise click.UsageError("Pass either --topic or --exact-tag, not both.")
+
     try:
         db_url = Settings.require_db()
     except RuntimeError as exc:
@@ -54,9 +57,9 @@ def search(topic: str | None, exact_tag: str | None, limit: int) -> None:
 
     repo = SalonRepository(db_url)
     if exact_tag:
-        results = repo.search_by_topic(exact_tag)
+        results = repo.search_by_topic(exact_tag, limit=limit)
     elif topic:
-        results = repo.search_by_text(topic)
+        results = repo.search_by_text(topic, limit=limit)
     else:
         results = repo.list_sessions(limit=limit)
 
@@ -94,8 +97,9 @@ def export_cmd(session_id: int, fmt: str) -> None:
         click.echo(f"Session {session_id} not found.", err=True)
         raise SystemExit(1)
 
+    participants = repo.get_participants(session_id, consented_only=True)
     segments = repo.get_segments(session_id)
-    data = session_to_dict(row, participants=[], segments=segments)
+    data = session_to_dict(row, participants=participants, segments=segments)
 
     if fmt == "json":
         click.echo(export_session_json(data))
