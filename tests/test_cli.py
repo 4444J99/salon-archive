@@ -152,6 +152,11 @@ class TestSearchCommand:
         assert result.exit_code == 2
         assert "Pass either --topic or --exact-tag, not both." in result.output
 
+    def test_search_rejects_both_even_when_empty(self):
+        result = _invoke(["search", "--topic", "", "--exact-tag", "i-theoria"])
+        assert result.exit_code == 2
+        assert "Pass either --topic or --exact-tag, not both." in result.output
+
     def test_search_rejects_nonpositive_limit(self):
         result = _invoke(["search", "--limit", "0"])
         assert result.exit_code == 2

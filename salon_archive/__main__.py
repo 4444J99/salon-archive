@@ -44,7 +44,7 @@ def ingest(audio: str, session_id: str, language: str) -> None:
 @click.option("--limit", type=click.IntRange(min=1), default=20, help="Max results")
 def search(topic: str | None, exact_tag: str | None, limit: int) -> None:
     """Search the session archive by topic or tag."""
-    if topic and exact_tag:
+    if topic is not None and exact_tag is not None:
         raise click.UsageError("Pass either --topic or --exact-tag, not both.")
 
     try:
