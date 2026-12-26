@@ -77,24 +77,38 @@ class SalonRepository:
         with Session(self._engine) as s:
             return s.get(SalonSessionRow, session_id)
 
-    def search_by_topic(self, topic: str) -> list[SalonSessionRow]:
+    def search_by_topic(
+        self, topic: str, limit: int | None = None
+    ) -> list[SalonSessionRow]:
         """Find sessions whose organ_tags array contains the given topic (exact match)."""
         with Session(self._engine) as s:
-            stmt = select(SalonSessionRow).where(
-                literal(topic) == any_(SalonSessionRow.organ_tags)
+            stmt = (
+                select(SalonSessionRow)
+                .where(literal(topic) == any_(SalonSessionRow.organ_tags))
+                .order_by(SalonSessionRow.date.desc())
             )
+            if limit is not None:
+                stmt = stmt.limit(limit)
             return list(s.scalars(stmt))
 
-    def search_by_text(self, query: str) -> list[SalonSessionRow]:
+    def search_by_text(
+        self, query: str, limit: int | None = None
+    ) -> list[SalonSessionRow]:
         """Find sessions matching query via ILIKE on title, notes, and organ_tags text."""
         with Session(self._engine) as s:
             q = f"%{query}%"
             from sqlalchemy import String, cast
-            stmt = select(SalonSessionRow).where(
-                SalonSessionRow.title.ilike(q)
-                | SalonSessionRow.notes.ilike(q)
-                | cast(SalonSessionRow.organ_tags, String).ilike(q)
+            stmt = (
+                select(SalonSessionRow)
+                .where(
+                    SalonSessionRow.title.ilike(q)
+                    | SalonSessionRow.notes.ilike(q)
+                    | cast(SalonSessionRow.organ_tags, String).ilike(q)
+                )
+                .order_by(SalonSessionRow.date.desc())
             )
+            if limit is not None:
+                stmt = stmt.limit(limit)
             return list(s.scalars(stmt))
 
     def list_sessions(self, limit: int = 20) -> list[SalonSessionRow]:
@@ -105,6 +119,20 @@ class SalonRepository:
                 .order_by(SalonSessionRow.date.desc())
                 .limit(limit)
             )
+            return list(s.scalars(stmt))
+
+    def get_participants(
+        self, session_id: int, *, consented_only: bool = False
+    ) -> list[Participant]:
+        """Return participants for a session, ordered by primary key."""
+        with Session(self._engine) as s:
+            stmt = (
+                select(Participant)
+                .where(Participant.session_id == session_id)
+                .order_by(Participant.id)
+            )
+            if consented_only:
+                stmt = stmt.where(Participant.consent_given.is_(True))
             return list(s.scalars(stmt))
 
     def get_segments(self, session_id: int) -> list[SegmentRow]:
